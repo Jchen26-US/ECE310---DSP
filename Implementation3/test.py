@@ -1,5 +1,6 @@
 from itertools import product
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy import signal
@@ -95,4 +96,11 @@ def run_sweep():
 if __name__ == "__main__":
     if RUN_TONE_EXPERIMENT:
         tone_experiment(OUTPUT_DIR / "tones")
-    run_sweep()
+    #run_sweep()
+    #run with: python test.py Inputs/noise.wave Inputs/sigandnoise.wav
+    _, reference = read_wav(sys.argv[1])
+    fs, primary = read_wav(sys.argv[2])
+    #recommended for noise 1,2,3 respectively (3,.2), (6, .0075), (9, .02)
+    denoised = cancel_noise(reference, primary, taps=sys.argv[3], mu=sys.argv[4])
+    save_wav("denoised.wav", fs, denoised)
+    
